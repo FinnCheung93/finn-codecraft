@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "finn-codecraft",
-  "version": "0.3.1",
-  "description": "Diagnose defects, verify changes, and review code with evidence.",
+  "version": "0.4.5",
+  "description": "Set up and govern coding repositories, diagnose defects, verify changes, and review code with evidence.",
   "extensions": {
     "com.openai": {
       "interface": {
