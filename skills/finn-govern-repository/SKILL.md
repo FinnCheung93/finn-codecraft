@@ -1,29 +1,24 @@
 ---
 name: finn-govern-repository
-description: Establish or maintain repeatable engineering workflows in a new or existing coding repository. Use for setup and checks, worktree handoffs, evidence retention, release processes, and repository cleanup.
+description: Establish or improve engineering practices. Build or maintain automated regression suites, test data and CI checks. Also use for project setup, knowledge discovery and maintenance, specification drift, retrospectives, handoffs, releases and cleanup.
 ---
 
 # 代码仓库治理
 
-确认目标仓库、任务范围和本次要交付的治理结果。先读项目入口，再核对实际仓库状态、开发脚本、CI 和已有工程约定。以仓库事实为准，复用现有入口和工具。
+围绕后续任务需要持续复用的能力，核对项目现状和已有约定。只要求盘点、调查或复盘时，交付发现、依据、适用边界和建议。
 
-## 代码项目开工基建
+## 建立工程地基
 
-确认代码基线、接手者和已知约束。在授权范围内建立依赖准备、启动和检查入口，记录触发条件。用干净环境或独立检出走通一条代表性接手路径。缺少可执行项目或外部环境时，记录待验证条件。
+开工或反复需要人工介入时，选一项真实任务，查明从构建到验证、恢复有哪些环节能独立完成。按风险、重复频率和维护成本[补齐工程能力](references/governance-methods.md#补齐工程能力)。小项目可沿用已有命令。使用 `agentic-foundation` 时将工程入口接入项目地图，沿用其状态、历史和决策记录。
 
-## 进行中的项目治理
+把[项目知识库](references/governance-methods.md#项目知识库)纳入地基。从现有入口连接稳定规则、架构职责、实现和验收。约定开工时查阅相关知识，行为或入口变更时主动更新受影响内容。
 
-走查当前流程，定位重复失效的环节。把改进落到有明确触发条件和责任人的命令、检查或仓库约定，并实跑一条受影响的代表路径。新增门禁时，用已知失败和正常样本验证判定边界。
+建设测试体系、把用例或历史故障固化为回归检查、治理不稳定测试时，按需查[自动化测试工程](references/test-automation.md)。只要求跑一轮时用[改动验证](../finn-verify-changes/SKILL.md)。
 
-处理交接、证据留存、发布与 CI、清理或重复漏检时，按任务查阅[治理方法](references/governance-methods.md)。保留未交接的工作，执行清理前确认授权和恢复来源，生产切换、实际回退和对外发布按授权执行。
+## 维护已有项目
 
-## 与其他能力协作
+- 挖掘可复用做法、复盘协作或追踪规格变化时，按[项目知识库](references/governance-methods.md#项目知识库)核对来源和适用条件。按授权修正已查实的缺口。
+- 重复漏检时，找出最早能可靠识别问题的位置。为长期检查明确触发条件和维护责任，用失败与正常样本检验判定边界。
+- 交接、证据保留、发布、清理或指令审计时，按需查[治理方法](references/governance-methods.md)。保护未交接进度，清理前确认授权和恢复来源。生产切换、实际回退和对外发布按授权执行。
 
-- `agentic-foundation` 负责项目入口、状态、历史和决策记录的结构。已有地基时，将工程入口链接到项目地图，当前阻塞与历史证据按地基约定记录。项目需要通用地基时，可调用可用的 `agentic-foundation`。仓库治理也可以沿用项目现有文档结构独立执行。
-- 未知故障的根因调查和修复交给[缺陷修复](../finn-fix-bugs/SKILL.md)。重复出现的故障可带着复现条件回到治理，判断如何增加约束或检查。
-- 某一候选的行为验收交给[改动验证](../finn-verify-changes/SKILL.md)。治理维护验收入口、输入来源和证据留存方式。
-- 某一份改动的判断与裁决交给[代码评审](../finn-review-changes/SKILL.md)。治理提供适用的工程约定和门禁。
-
-## 完成标准
-
-交付查实的仓库状态、已建立或调整的入口、可复核的检查结果、待验证项和接手方式。仅盘点时交付发现、证据和处理建议。实施后按任务复验代表性接手、恢复、发布查询或检查路径，并记录实际覆盖范围。
+实施后用代表任务复查受影响的入口。需要证明能从零接手时，再用干净环境或独立副本验证。交付改动、实际结果、待验证项和接手方式。
