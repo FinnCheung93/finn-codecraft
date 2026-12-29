@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import json
 import re
+import stat
 import sys
 from pathlib import Path
 
 STATES = ("pass", "fail", "blocked", "not_run")
+DEVICE_NAME = re.compile(r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[0-9¹²³]) *(?:\.|$)", re.I)
 
 
 def case_set(raw):
@@ -75,15 +77,74 @@ def check(plan, record):
     return groups
 
 
+def evidence_digest(root, name):
+    """Hash a regular file beneath a caller-selected, stable local directory."""
+    if str(root).startswith(("//", "\\\\")) or not str(root).strip():
+        raise ValueError("证据目录必须是明确指定的本地目录")
+    if not isinstance(name, str) or re.search(r'[:\\<>"|?*\x00-\x1f]', name):
+        raise ValueError("证据文件请使用以 / 分隔的相对路径")
+    parts = name.split("/")
+    if any(not p or p.endswith((" ", ".")) or DEVICE_NAME.match(p) for p in parts):
+        raise ValueError("证据路径含空段、相对跳转或保留名称")
+    path = Path(root)
+    for part in ["", *parts]:
+        path = path / part
+        info = path.lstat()
+        attributes = getattr(info, "st_file_attributes", 0)
+        if stat.S_ISLNK(info.st_mode) or (attributes and attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError("证据路径不能经过链接或重解析点")
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("证据必须是普通文件")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_files(rows, root):
+    """Local proofs are opt-in. Never infer a root from the report or follow URLs."""
+    if root is None:
+        if any("sha256" in row for row in rows.values()):
+            raise ValueError("记录包含文件摘要，请显式提供 --evidence-root")
+        return None
+    verified = 0
+    for key, row in rows.items():
+        if row["status"] not in ("pass", "fail") and "sha256" not in row:
+            continue
+        expected = row.get("sha256")
+        if not isinstance(expected, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
+            raise ValueError(f"{key} 缺少有效的原始 sha256")
+        try:
+            actual = evidence_digest(root, row["evidence"])
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{key} 无法核验本地证据: {exc}") from exc
+        if actual != expected.lower():
+            raise ValueError(f"{key} 证据文件内容已变化")
+        verified += 1
+    return verified
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "check"))
-    parser.add_argument("cases", type=Path)
-    parser.add_argument("report", type=Path)
-    for field in ("candidate", "environment", "run"):
-        parser.add_argument(f"--{field}", required=True)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for action in ("init", "check"):
+        command = commands.add_parser(action)
+        command.add_argument("cases", type=Path)
+        command.add_argument("report", type=Path)
+        for field in ("candidate", "environment", "run"):
+            command.add_argument(f"--{field}", required=True)
+        if action == "check":
+            command.add_argument("--evidence-root", help="核准的本地证据目录，逐条检查文件及摘要")
+    stamp = commands.add_parser("fingerprint", help="输出采集时的相对路径和 SHA-256，不改写报告")
+    stamp.add_argument("file", help="相对证据目录的文件路径，使用 / 分隔")
+    stamp.add_argument("--evidence-root", required=True)
     args = parser.parse_args()
     try:
+        if args.action == "fingerprint":
+            value = evidence_digest(args.evidence_root, args.file)
+            print(json.dumps({"evidence": args.file, "sha256": value}, ensure_ascii=False))
+            return 0
         plan = prepare(args.cases.read_bytes(), args.candidate, args.environment, args.run)
         if args.action == "init":
             with args.report.open("x", encoding="utf-8") as handle:
@@ -96,9 +157,19 @@ def main():
     except (ValueError, OSError) as exc:
         print(f"记录无效: {exc}", file=sys.stderr)
         return 2
-    print("仅核对记录完整性，证据内容与行为仍需核实。")
+    print(f"候选 {args.candidate} · 环境 {args.environment} · 轮次 {args.run}")
+    print("以下为用例记录，业务结论仍需核实。")
     for status, keys in groups.items():
         print(f"{status} ({len(keys)}): {', '.join(keys)}")
+    try:
+        verified = verify_files(data["results"], args.evidence_root)
+    except ValueError as exc:
+        print(f"证据核验未通过: {exc}", file=sys.stderr)
+        return 2
+    if verified is None:
+        print("仅核对清单，未检查本地文件。")
+    else:
+        print(f"已核对 {verified} 条本地文件记录，路径与内容摘要匹配。")
     return 0 if len(groups["pass"]) == len(plan["results"]) else 1
 
 

@@ -13,7 +13,7 @@ description: Establish or improve engineering practices. Build or maintain autom
 
 把[项目知识库](references/governance-methods.md#项目知识库)纳入地基。从现有入口连接稳定规则、架构职责、实现和验收。约定开工时查阅相关知识，行为或入口变更时主动更新受影响内容。
 
-建设测试体系、把用例或历史故障固化为回归检查、治理不稳定测试时，按需查[自动化测试工程](references/test-automation.md)。只要求跑一轮时用[改动验证](../finn-verify-changes/SKILL.md)。
+接入项目测试工具、把历史故障固化为回归检查或治理不稳定测试时，查[自动化测试工程](references/test-automation.md)。只跑一轮用[改动验证](../finn-verify-changes/SKILL.md)。
 
 ## 维护已有项目
 

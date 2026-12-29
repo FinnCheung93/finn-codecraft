@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "finn-codecraft",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Design and implement software, define acceptance criteria, diagnose defects, build and run automated tests, review code, and govern repositories.",
   "extensions": {
     "com.openai": {

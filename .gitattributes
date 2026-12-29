@@ -1,0 +1,5 @@
+# Keep the distributed tool and its references byte-identical across checkouts.
+.gitattributes text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
