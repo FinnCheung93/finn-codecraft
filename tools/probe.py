@@ -1,4 +1,4 @@
-"""Report local tool hints without launching candidates or reading credentials."""
+"""Report tool hints without launching candidates or printing catalog contents."""
 
 import argparse
 import json
@@ -37,8 +37,29 @@ def locations(project):
             yield "PATH", directory
 
 
+def catalog_candidates(stream):
+    """Keep row numbers only, even when the input includes private URLs."""
+    data = stream.read(1024 * 1024 + 1)
+    if len(data) > 1024 * 1024:
+        raise ValueError
+    rows = json.loads(data.decode("utf-8-sig"))
+    if isinstance(rows, dict):
+        rows = rows.get("repos")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError
+    keywords = ("appium", "playwright", "maestro", "selenium", "xcuitest",
+                "uiautomator", "automation", "test runner", "e2e", "pytest",
+                "自动化测试", "测试框架", "测试用例", "设备回归", "回归测试", "用例执行", "用例实勘")
+    hits = []
+    for number, row in enumerate(rows, 1):
+        fields = (row.get(key) for key in ("name", "id", "description", "summary"))
+        hint = " ".join(field.casefold() for field in fields if isinstance(field, str))
+        if any(word in hint for word in keywords):
+            hits.append({"row": number})
+    return hits
+
+
 def probe(project, groups):
-    index = Path(os.environ.get("FINN_CODECRAFT_TOOLS") or Path.home() / ".finn-codecraft" / "tools.md")
     names = sorted({name for group in groups for name in GROUPS[group]})
     found = {name: [] for name in names}
     suffixes = (".exe", ".cmd", ".bat", ".ps1", "") if os.name == "nt" else ("",)
@@ -56,8 +77,9 @@ def probe(project, groups):
     return {
         "host": [platform.system(), platform.machine()],
         "python": sys.version.split()[0],
-        "personal_index": ("invalid_relative_path" if not index.is_absolute() else
-                           "found" if index.is_file() else "not_found"),
+        "guides": ["README.md", "frameworks.md"] + sorted({
+            "mobile.md" if group in ("android", "ios") else "checks.md" for group in groups
+        }),
         "project_markers": [m for m in markers if (project / m).exists()],
         "file_hints": found,
         "execution": "not_tested",
@@ -68,7 +90,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--group", action="append", choices=GROUPS)
+    parser.add_argument("--catalog-stdin", action="store_true",
+                        help="read authorized UTF-8 repository JSON from stdin (up to 1 MiB)")
     args = parser.parse_args()
     if not args.project.is_dir():
         parser.error("project directory not found")
-    print(json.dumps(probe(args.project.absolute(), args.group or GROUPS), indent=2))
+    result = probe(args.project.absolute(), args.group or GROUPS)
+    if args.catalog_stdin:
+        try:
+            result["catalog_candidates"] = catalog_candidates(sys.stdin.buffer)
+        except (ValueError, RecursionError, OSError):
+            parser.error("expected a UTF-8 JSON array of repository objects or {repos: [...]} up to 1 MiB")
+    print(json.dumps(result, indent=2))

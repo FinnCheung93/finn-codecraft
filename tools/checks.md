@@ -10,4 +10,6 @@
 | 动画、音视频与图像 | 视觉能力可用于找异常时段。按时间或帧复查可从 [FFmpeg](https://ffmpeg.org/download.html) 获取 ffprobe、ffmpeg。检查样本可用 `ffprobe -v error -show_streams -show_format -of json sample.mp4` | 绑定操作时间与关键帧，比较过渡中和结束后状态。解码或元数据正常仍可能有白闪、错序或缺帧。 |
 | 文件和导出物 | 能用标准库读回时无需新依赖。需核对留存原件时用[用例记录工具](../skills/finn-verify-changes/references/case-report.md) | 用可区分的输入检查文件清单、内容与顺序，试一次缺项反例。文件摘要只证明所查字节一致。 |
 
-需要人接管或操作中断时沿用[自动化与接管](../skills/finn-verify-changes/references/verification-methods.md#自动化与接管)。
+验证保存时，用同一套动作跑正常样本和「显示成功但未写入」的受控反例，重新打开后核对内容。验证下载时，加入布局变化和缺少一项的文件，检查方法能否容忍外观变化并抓住内容缺失。宿主或浏览器升级后用相同判据比较。
+
+需要复用团队运行器时查[测试框架的发现与接入](frameworks.md)。需要人接管或操作中断时沿用[自动化与接管](../skills/finn-verify-changes/references/verification-methods.md#自动化与接管)。

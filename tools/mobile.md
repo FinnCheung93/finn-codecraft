@@ -18,4 +18,4 @@
 - 有获准的屏幕或设备控制能力时可直接探索，核对输入焦点、操作前后状态和接收方结果。保留最小复现，列出无法观察的环节。
 - 需要跨端重复执行时，查已有项目运行器或 [Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli) 的目标端条件和[默认权限](https://docs.maestro.dev/maestro-flows/flow-control-and-logic/permissions)。用同一行为要求验各端，保留平台允许的差异。
 - 需要由代码控制设备会话时，可选 [Appium](https://appium.io/docs/en/latest/quickstart/install/)。核对服务、语言客户端和平台驱动各自版本。按需在隔离环境安装 [UiAutomator2](https://appium.io/docs/en/latest/quickstart/uiauto2-driver/) 或 [XCUITest](https://appium.github.io/appium-xcuitest-driver/latest/getting-started/installation/)。能构造会话请求、服务接受请求和真实 App 完成任务分别取证。多设备隔离账号、端口、数据与产物，结束后只释放本轮资源。
-- 已有[私有测试框架](README.md#个人来源与私有工具)时，查是否允许目标产品接入，能否只调用设备、录制或报告组件。模型探查可与固定回归并存。未跑的指定套件单列，不借其他工具的通过记录代签。
+- 已有[私有测试框架](frameworks.md)时，查是否允许目标产品接入，能否只调用设备、录制或报告组件。模型探查可与固定回归并存。未跑的指定套件单列，不借其他工具的通过记录代签。
