@@ -1,6 +1,6 @@
 ---
 name: finn-govern-repository
-description: Establish or improve engineering practices. Build or maintain automated regression suites, test data and CI checks. Also use for project setup, knowledge discovery and maintenance, specification drift, retrospectives, handoffs, releases and cleanup.
+description: Set up or restore a development environment, discover and compare tools, or build and maintain automated tests, test data and CI checks. Also use for knowledge maintenance, specification drift, retrospectives, handoffs, releases and cleanup.
 ---
 
 # 代码仓库治理
@@ -13,7 +13,7 @@ description: Establish or improve engineering practices. Build or maintain autom
 
 把[项目知识库](references/governance-methods.md#项目知识库)纳入地基。从现有入口连接稳定规则、架构职责、实现和验收。约定开工时查阅相关知识，行为或入口变更时主动更新受影响内容。
 
-接入项目测试工具、把历史故障固化为回归检查或治理不稳定测试时，查[自动化测试工程](references/test-automation.md)。只跑一轮用[改动验证](../finn-verify-changes/SKILL.md)。
+换机、找工具、比较替代方案或补齐执行环境时，查[按需工具箱](../../tools/README.md)。把历史故障固化为回归检查或治理不稳定测试时，查[自动化测试工程](references/test-automation.md)。只跑一轮用[改动验证](../finn-verify-changes/SKILL.md)。
 
 ## 维护已有项目
 

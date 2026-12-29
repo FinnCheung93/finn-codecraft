@@ -15,7 +15,7 @@ description: Run regression suites, follow natural-language cases, explore an ap
 
 对象或条件变化时补验受影响的部分。使用模拟或回放时标明替代环节和未实测部分。旧实现也通过新检查或要证明事件未发生时，查[检查的辨别力](references/verification-methods.md#检查的辨别力)。涉及现场数据、分段联调、交互、性能、迁移、部署、遥测、人工验收或历史证据时，按需查[专项验收方法](references/verification-methods.md)。
 
-按用例实测、探索应用、中断续测或交给人复验时，查[自动化与接管](references/verification-methods.md#自动化与接管)。工具和用例不扩大权限。没有现成报告时，可用[用例记录工具](references/case-report.md)防止漏项或核对本地证据文件。
+按用例实测、探索应用、中断续测或交给人复验时，查[自动化与接管](references/verification-methods.md#自动化与接管)。缺少驱动、设备或可靠观察手段时，用[按需工具箱](../../tools/README.md)查可用路径。工具和用例不扩大权限。没有现成报告时，可用[用例记录工具](references/case-report.md)防止漏项或核对本地证据文件。
 
 ## 给出结论
 
